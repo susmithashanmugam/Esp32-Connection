@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Solar Rover Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f2f6fc;
+            color: #333;
+        }
+
+        header {
+            background-color: #1e88e5;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .container {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            padding: 40px;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .camera-card img {
+            width: 600px;
+            max-width: 100%;
+            border-radius: 10px;
+        }
+
+        .status-card {
+            min-width: 280px;
+        }
+
+        .status-box {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .clean {
+            background-color: #e3f2fd;
+            color: #1565c0;
+        }
+
+        .dust {
+            background-color: #bbdefb;
+            color: #0d47a1;
+        }
+
+        .motor-on {
+            background-color: #1976d2;
+            color: white;
+        }
+
+        .motor-off {
+            background-color: #e3f2fd;
+            color: #1565c0;
+        }
+
+        footer {
+            text-align: center;
+            padding: 15px;
+            font-size: 14px;
+            color: #777;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    Solar Panel AI Cleaning System
+</header>
+
+<div class="container">
+
+    <div class="card camera-card">
+        <h3>Live Camera Feed</h3>
+        <img src="/video_feed">
+    </div>
+
+    <div class="card status-card">
+        <h3>System Status</h3>
+
+        <div id="predictionBox" class="status-box clean">
+            Prediction: Loading...
+        </div>
+
+        <div id="cleaningBox" class="status-box motor-off">
+            Cleaning Motor: OFF
+        </div>
+    </div>
+
+</div>
+
+<footer>
+    Smart Rover System | Real-time AI Dust Detection
+</footer>
+
+<script>
+function updateStatus() {
+    fetch('/status')
+        .then(response => response.json())
+        .then(data => {
+
+            const predictionBox = document.getElementById("predictionBox");
+            const cleaningBox = document.getElementById("cleaningBox");
+
+            predictionBox.innerText = "Prediction: " + data.prediction;
+            cleaningBox.innerText = "Cleaning Motor: " + data.cleaning;
+
+            // Change colors dynamically
+            if (data.prediction === "Dust") {
+                predictionBox.className = "status-box dust";
+            } else {
+                predictionBox.className = "status-box clean";
+            }
+
+            if (data.cleaning === "ON") {
+                cleaningBox.className = "status-box motor-on";
+            } else {
+                cleaningBox.className = "status-box motor-off";
+            }
+        });
+}
+
+setInterval(updateStatus, 2000);
+updateStatus();
+</script>
+
+</body>
+</html>
